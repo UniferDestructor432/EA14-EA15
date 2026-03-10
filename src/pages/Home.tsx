@@ -1,8 +1,10 @@
 import { IonButton, IonCard, IonContent, IonInput, IonInputPasswordToggle, IonPage, IonText } from '@ionic/react';
 import { useState } from 'react';
 import { db } from '../firebaseConfig';
-import { addDoc, collection } from 'firebase/firestore';
+import { setDoc, collection, doc } from 'firebase/firestore';
 import { Facebook, Twitter, Mail } from 'lucide-react';
+import { createUserWithEmailAndPassword as registroUsuario} from 'firebase/auth';
+import { auth } from '../firebaseConfig';
 
 const Home: React.FC = () => {
   const [nombre, setNombre] = useState("");
@@ -27,12 +29,14 @@ const Home: React.FC = () => {
     }
 
     try {
-      await addDoc(collection(db, "usuarios"), {
+      const userCredential = await registroUsuario(auth, email, password);
+      const user = userCredential.user;
+
+      await setDoc(doc(db, "usuarios", user.uid), {
         nombre,
         apellido,
         intereses: interes.split(",").map(i => i.trim()),
         email,
-        password,
         fechaCreacion: new Date()
       });
       alert("Usuario guardado correctamente");
@@ -45,7 +49,7 @@ const Home: React.FC = () => {
       setTerminos(false);
     } catch (error) {
       console.error("Error al guardar el usuario: ", error);
-      alert("Error al guardar el usuario");
+      alert("Error al guardar el usuario:" + error);
     }
   };
 
@@ -53,7 +57,7 @@ const Home: React.FC = () => {
     <IonPage>
       <IonContent fullscreen className="[--background:theme(colors.indigo.500)]">
         <IonCard className='flex flex-col mx-5 mt-8'>
-          <IonText className='self-center font-bold tracking-widest mt-4 mb-4 text-gray-800'>REGISTRARSE</IonText>
+          <IonText className='self-center font-bold tracking-widest mt-9 mb-4 text-gray-800 text-xl'>REGISTRARSE</IonText>
 
           <form onSubmit={guardarUsuario}>
 
@@ -164,7 +168,7 @@ const Home: React.FC = () => {
           {/* Enlace Login */}
           <p className="text-center text-sm text-gray-600 mb-4">
             ¿Ya tienes cuenta?{' '}
-            <a href="#" className="text-blue-600 hover:underline font-semibold">
+            <a href='/login' className="text-blue-600 hover:underline font-semibold">
               Iniciar sesión
             </a>
           </p>

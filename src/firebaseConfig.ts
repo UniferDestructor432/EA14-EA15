@@ -1,11 +1,7 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyDtzC9OpT4VEuBL7eEbtTJt7dK3hj26fq0",
   authDomain: "registrousuarios-7898f.firebaseapp.com",
@@ -15,6 +11,8 @@ const firebaseConfig = {
   appId: "1:201406033625:web:a79598fc3fdb546487d8c8"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// ✅ Evita inicializar Firebase más de una vez
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+
 export const db = getFirestore(app);
+export const auth = getAuth(app);
